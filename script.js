@@ -1165,6 +1165,7 @@ function syncLeagueUI() {
   const h = $('#hero h2'); if (h) h.innerHTML = L.h1;
   $('#hero')?.setAttribute('aria-label', L.name);
   document.title = 'PremierLiga';
+  const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = state.league === 'sa' ? '#0a8f4e' : '#e4002b';
 }
 function setLeague(lg) {
   if (!LEAGUES[lg] || lg === state.league) return;
