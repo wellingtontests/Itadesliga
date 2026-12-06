@@ -1985,3 +1985,122 @@ body::before { opacity: .5; animation: none; }                    /* brilho de f
 .zebinfo b { font-weight: 800; }
 .zebinfo small { color: var(--mute); font-size: 12.5px; }
 .zebinfo .zi-g { font: 800 17px/1.2 "Barlow Condensed", sans-serif; letter-spacing: .3px; }
+
+
+/* ===== v16: um layout para cada liga ===== */
+/* Bundesliga = anguloso, firme, faixa preto-vermelho-ouro | Serie A TIM = arredondado, elegante, faixa tricolor */
+
+/* --- Bundesliga --- */
+:root[data-league="bl"] { --r-card: 6px; --r-btn: 6px; --faixa: linear-gradient(90deg, #111 0 33.3%, #d3202f 33.3% 66.6%, #f5b301 66.6% 100%); }
+:root[data-league="bl"] .top { background: linear-gradient(100deg, #0d0407 0%, color-mix(in srgb, var(--brand) 70%, #000) 55%, var(--brand) 100%); }
+:root[data-league="bl"] .top::after { height: 4px; opacity: 1; animation: none; background: var(--faixa); }
+:root[data-league="bl"] .uhero { border-radius: 4px; border-left: 8px solid var(--brand); }
+:root[data-league="bl"] .uhero::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: repeating-linear-gradient(115deg, transparent 0 22px, rgba(255, 255, 255, .045) 22px 24px); }
+:root[data-league="bl"] .uhero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--faixa); }
+:root[data-league="bl"] .uhero h2 { text-transform: uppercase; letter-spacing: .04em; }
+:root[data-league="bl"] .game,
+:root[data-league="bl"] .panel,
+:root[data-league="bl"] .stat,
+:root[data-league="bl"] .thead,
+:root[data-league="bl"] .pod { border-radius: var(--r-card); border-left: 4px solid var(--brand); }
+:root[data-league="bl"] .game.live { border-left-color: #ff3b30; }
+:root[data-league="bl"] .game .meta { text-transform: uppercase; letter-spacing: .6px; font-weight: 700; font-size: 12px; }
+:root[data-league="bl"] .score input,
+:root[data-league="bl"] .score.real,
+:root[data-league="bl"] .tile,
+:root[data-league="bl"] .opt,
+:root[data-league="bl"] .btn,
+:root[data-league="bl"] .team,
+:root[data-league="bl"] .favbtn { border-radius: var(--r-btn); }
+:root[data-league="bl"] .score input { border-width: 2px; }
+:root[data-league="bl"] .tabs-in,
+:root[data-league="bl"] .lgsw,
+:root[data-league="bl"] .saveall { border-radius: 8px; }
+:root[data-league="bl"] .tabs button,
+:root[data-league="bl"] .lgsw button { border-radius: 5px; text-transform: uppercase; }
+:root[data-league="bl"] table.cls th { text-transform: uppercase; letter-spacing: .6px; border-bottom: 2px solid var(--brand); }
+:root[data-league="bl"] .pts { border-radius: 4px; }
+:root[data-league="bl"] .chip { border-radius: 4px; }
+:root[data-league="bl"] .bar select,
+:root[data-league="bl"] .nav { border-radius: 6px; }
+
+/* --- Serie A TIM --- */
+:root[data-league="sa"] { --r-card: 22px; --r-btn: 14px; --faixa: linear-gradient(90deg, #009246 0 33.3%, #fff 33.3% 66.6%, #ce2b37 66.6% 100%); }
+:root[data-league="sa"] .top { background: linear-gradient(120deg, #031332 0%, color-mix(in srgb, var(--brand) 75%, #031332) 60%, #4aa8ff 130%); border-radius: 0 0 22px 22px; }
+:root[data-league="sa"] .top::after { height: 3px; opacity: 1; animation: none; background: var(--faixa); left: 22px; right: 22px; border-radius: 3px; bottom: 5px; }
+:root[data-league="sa"] .uhero { border-radius: 26px; }
+:root[data-league="sa"] .uhero::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(circle at 88% 50%, transparent 0 46px, rgba(255, 255, 255, .07) 47px 48px, transparent 49px 78px, rgba(255, 255, 255, .06) 79px 80px, transparent 81px 112px, rgba(255, 255, 255, .05) 113px 114px, transparent 115px); }
+:root[data-league="sa"] .uhero::after { content: ""; position: absolute; left: 24px; right: 24px; bottom: 10px; height: 3px; border-radius: 3px; background: var(--faixa); opacity: .9; }
+:root[data-league="sa"] .uhero h2 { letter-spacing: .02em; }
+:root[data-league="sa"] .game,
+:root[data-league="sa"] .panel,
+:root[data-league="sa"] .stat,
+:root[data-league="sa"] .thead,
+:root[data-league="sa"] .pod { border-radius: var(--r-card); border: 1px solid color-mix(in srgb, var(--brand) 22%, var(--line));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 6%, var(--card)), var(--card) 60%); box-shadow: 0 14px 30px -22px color-mix(in srgb, var(--brand) 70%, #000); }
+:root[data-league="sa"] .game { padding: 16px 18px; }
+:root[data-league="sa"] .game.live { box-shadow: 0 0 0 2px var(--brand), 0 14px 30px -18px var(--brand); }
+:root[data-league="sa"] .game .meta { justify-content: center; text-align: center; gap: 14px; font-weight: 600; letter-spacing: .3px; }
+:root[data-league="sa"] .row { gap: 12px; }
+:root[data-league="sa"] .score input { border-radius: 50%; width: 52px; height: 52px; border-color: color-mix(in srgb, var(--brand) 40%, var(--line)); }
+:root[data-league="sa"] .score.real { border-radius: 99px; padding: 2px 16px; }
+:root[data-league="sa"] .btn,
+:root[data-league="sa"] .tile,
+:root[data-league="sa"] .opt,
+:root[data-league="sa"] .team,
+:root[data-league="sa"] .favbtn { border-radius: var(--r-btn); }
+:root[data-league="sa"] .tabs-in,
+:root[data-league="sa"] .lgsw,
+:root[data-league="sa"] .saveall { border-radius: 99px; box-shadow: 0 10px 26px -18px var(--brand); }
+:root[data-league="sa"] table.cls { border-collapse: separate; border-spacing: 0 4px; }
+:root[data-league="sa"] table.cls td:first-child { border-radius: 12px 0 0 12px; }
+:root[data-league="sa"] table.cls td:last-child { border-radius: 0 12px 12px 0; }
+:root[data-league="sa"] table.cls td, :root[data-league="sa"] table.cls th { border-bottom: 0; }
+:root[data-league="sa"] .bar select,
+:root[data-league="sa"] .nav { border-radius: 99px; }
+:root[data-league="sa"] .chip,
+:root[data-league="sa"] .pts { border-radius: 99px; }
+
+/* transição suave ao trocar de liga */
+body, .game, .panel, .uhero, .top { transition: background-color .35s, border-color .35s, border-radius .35s; }
+@media (prefers-reduced-motion: reduce) { body, .game, .panel, .uhero, .top { transition: none; } }
+
+
+/* ===== v16b: novas paletas por liga ===== */
+/* Bundesliga: grafite + vermelho vivo + ouro */
+:root[data-league="bl"] { --brand: #e4002b; --brand-ink: #fff; --gold: #e4002b; --ok: #e4002b; --h1: #8f0a1f; --h2: #260509; --h3: #0a0809; --hem: #ffd25a; --hp: #e8c27a; }
+:root[data-league="bl"]:not([data-theme="dark"]) { --bg: #eeeceb; --card: #f8f6f5; --field: #e6e2e0; --line: #d6d0cd; --ink: #1a1517; --mute: #6b6264; --bad: #6b6264; }
+:root[data-league="bl"][data-theme="dark"] { --bg: #0d0c0d; --card: #181617; --field: #111011; --line: #342f31; --ink: #f4f1f0; --mute: #aaa2a4; --bad: #aaa2a4; --brand: #ff2d4f; --gold: #ff2d4f; --ok: #ff2d4f; }
+:root[data-league="bl"] .lgdot.bl { background: #ff2d4f; }
+:root[data-league="bl"] .top { background: linear-gradient(100deg, #0a0809 0%, #3a0a14 55%, var(--brand) 130%); }
+:root[data-league="bl"] .uhero h2 em { background-image: linear-gradient(100deg, #ffd25a 30%, #fff 50%, #ffd25a 70%); background-size: 250% 100%; }
+:root[data-league="bl"] .uorb .core { box-shadow: 0 0 40px rgba(245, 179, 1, .55); }
+:root[data-league="bl"] .tabs button.on, :root[data-league="bl"] .lgsw button.on { background: linear-gradient(180deg, var(--brand), color-mix(in srgb, var(--brand) 70%, #000)); }
+:root[data-league="bl"] .tstats b, :root[data-league="bl"] .pod strong, :root[data-league="bl"] .rules .stat b { color: #f5b301; }
+
+/* Serie A TIM: azul-petróleo/turquesa + marinho */
+:root[data-league="sa"] { --brand: #0a8aa8; --brand-ink: #fff; --gold: #0a8aa8; --ok: #0a8aa8; --h1: #0b6b86; --h2: #052c3d; --h3: #020f17; --hem: #7ff0dc; --hp: #8fd6e6; }
+:root[data-league="sa"]:not([data-theme="dark"]) { --bg: #e9f1f3; --card: #f5fafb; --field: #dde9ec; --line: #c5d6db; --ink: #0c1d24; --mute: #54707a; --bad: #54707a; }
+:root[data-league="sa"][data-theme="dark"] { --bg: #041016; --card: #0a1d26; --field: #06141b; --line: #173a47; --ink: #e6f4f7; --mute: #8fb0ba; --bad: #8fb0ba; --brand: #19c3d6; --gold: #19c3d6; --ok: #19c3d6; }
+:root[data-league="sa"] .lgdot.sa { background: #19c3d6; }
+:root[data-league="sa"] .top { background: linear-gradient(120deg, #021018 0%, color-mix(in srgb, var(--brand) 65%, #021018) 60%, #3fe0c8 140%); }
+:root[data-league="sa"] .uorb .core { box-shadow: 0 0 40px rgba(25, 195, 214, .6); }
+:root[data-league="sa"] .tabs button.on, :root[data-league="sa"] .lgsw button.on { background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 55%, #0b3a6b)); }
+:root[data-league="sa"] .tstats b, :root[data-league="sa"] .pod strong, :root[data-league="sa"] .rules .stat b { color: var(--brand); }
+
+/* logo: vermelho/ouro + turquesa */
+.logo { background: linear-gradient(135deg, #e4002b 0 50%, #0a8aa8 50% 100%); }
+
+
+/* ===== v16c: Serie A TIM em tons de verde ===== */
+:root[data-league="sa"] { --brand: #0a8f4e; --brand-ink: #fff; --gold: #0a8f4e; --ok: #0a8f4e; --h1: #0b6b3a; --h2: #04301b; --h3: #010f08; --hem: #9ff5c4; --hp: #8fdcae; }
+:root[data-league="sa"]:not([data-theme="dark"]) { --bg: #e9f2ec; --card: #f5faf7; --field: #dde9e1; --line: #c5d8cb; --ink: #0c1f14; --mute: #52715c; --bad: #52715c; }
+:root[data-league="sa"][data-theme="dark"] { --bg: #04120a; --card: #0a1f14; --field: #06150d; --line: #17402a; --ink: #e6f6ec; --mute: #8fb59f; --bad: #8fb59f; --brand: #2ed17a; --gold: #2ed17a; --ok: #2ed17a; }
+:root[data-league="sa"] .lgdot.sa { background: #2ed17a; }
+:root[data-league="sa"] .top { background: linear-gradient(120deg, #010f08 0%, color-mix(in srgb, var(--brand) 65%, #010f08) 60%, #5fe39a 140%); }
+:root[data-league="sa"] .uorb .core { box-shadow: 0 0 40px rgba(46, 209, 122, .6); }
+:root[data-league="sa"] .tabs button.on, :root[data-league="sa"] .lgsw button.on { background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 60%, #04301b)); }
+.logo { background: linear-gradient(135deg, #e4002b 0 50%, #0a8f4e 50% 100%); }
