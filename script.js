@@ -1,4 +1,4 @@
-/* PremierLiga (Bundesliga + Serie A TIM 2026/27) — HTML + CSS + JS puro, roda no GitHub Pages.
+/* ItaDesLiga (Bundesliga + Serie A TIM 2026/27) — HTML + CSS + JS puro, roda no GitHub Pages.
    Jogos: jogos-bl.json / jogos-sa.json (robô do GitHub) ou football-data.org. Palpites e ranking: Firebase Firestore. */
 const SEASON = '2026';
 const maxRounds = () => LEAGUES[state.league].rounds;   // Bundesliga: 18 times, 34 rodadas · Serie A: 20 times, 38 rodadas
@@ -706,7 +706,7 @@ const visibleGroups = () => allGroups().filter(g => g.rows.some(r => r.id === st
 const groupRaw = code => { for (const p of Object.values(state.players)) if (p.groups?.[code]) return p.groups[code]; return ''; };
 const groupName = code => gParse(groupRaw(code)).name;
 const setGrp = c => { if (c && c !== state.grp) state.gfx = c; state.grp = c || ''; };
-const inviteText = c => `Entra no meu grupo privado "${groupName(c)}" no PremierLiga! 🏆\nSenha do grupo: ${fmtCode(c)}\n${location.href.split('#')[0]}`;
+const inviteText = c => `Entra no meu grupo privado "${groupName(c)}" no ItaDesLiga! 👑\nSenha do grupo: ${fmtCode(c)}\n${location.href.split('#')[0]}`;
 const groupErr = e => { console.error('grupo:', e);
   return e?.code === 'permission-denied' ? 'O banco recusou salvar o grupo: as regras do Firestore não liberam o campo "groups". Abra Firestore > Regras e inclua "groups" nos campos permitidos do jogador.'
     : e?.code ? cloudMsg(e) + ' (' + e.code + ')' : (e?.message || String(e)); };
@@ -875,7 +875,7 @@ function renderRanking() {
       <h2>Ranking</h2>
       <p>${rows.length ? `${rows.length} competidor${rows.length === 1 ? '' : 'es'} no bolão` : 'Entre e seja o primeiro'}</p>
     </div>
-    <div class="rk-hero-orb" aria-hidden="true"><span>🏆</span></div>
+    <div class="rk-hero-orb" aria-hidden="true"><span>👑</span></div>
   </section>
   ${filters}${sub}
   ${`${meCard}
@@ -918,7 +918,7 @@ function renderRegras() {
       <li>Jogo adiado ou de rodada anterior que ainda vai acontecer: dá para palpitar até o apito inicial dele.</li>
       <li>Os palpites dos outros só aparecem quando o jogo termina.</li>
     </ul>`)}
-    ${card('🏆', 'Como o ranking é montado', `<ul class="rl-d">
+    ${card('👑', 'Como o ranking é montado', `<ul class="rl-d">
       <li><b>Geral:</b> soma de pontos da temporada inteira.</li>
       <li><b>Rodada:</b> pontos só da rodada escolhida, com as mesmas regras.</li>
       <li><b>Cravadas:</b> quem mais acertou placares exatos (empate: total de pontos).</li>
@@ -1164,7 +1164,8 @@ function syncLeagueUI() {
   document.querySelectorAll('[data-lg]').forEach(b => { const on = b.dataset.lg === state.league; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   const h = $('#hero h2'); if (h) h.innerHTML = L.h1;
   $('#hero')?.setAttribute('aria-label', L.name);
-  document.title = 'PremierLiga';
+  document.title = 'ItaDesLiga';
+  const fv = document.getElementById('fav'); if (fv && typeof FAVSA !== 'undefined') fv.href = state.league === 'sa' ? FAVSA : FAVBL;
   const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = state.league === 'sa' ? '#0a8f4e' : '#e4002b';
 }
 function setLeague(lg) {
@@ -1216,7 +1217,7 @@ function renderHall() {
   H.forEach(h => (h.podium || []).forEach((p, i) => { const t = (tally[p.id] ||= { id: p.id, name: p.name, c: [0, 0, 0] }); t.c[i]++; }));
   const tab = Object.values(tally).sort((a, b) => b.c[0] - a.c[0] || b.c[1] - a.c[1] || b.c[2] - a.c[2] || a.name.localeCompare(b.name, 'pt'));
   const seasons = [...new Set(H.map(h => h.season))];
-  box.innerHTML = cloudBanner() + err + hero + `<div class="panel" style="padding:6px 8px"><h3 class="hf-h">🏆 Quadro de campeões</h3><div style="overflow-x:auto"><table><thead><tr><th>Jogador</th><th class="n">🥇</th><th class="n">🥈</th><th class="n">🥉</th></tr></thead><tbody>${tab.map(t => { const cur = state.players[t.id];
+  box.innerHTML = cloudBanner() + err + hero + `<div class="panel" style="padding:6px 8px"><h3 class="hf-h">👑 Quadro de campeões</h3><div style="overflow-x:auto"><table><thead><tr><th>Jogador</th><th class="n">🥇</th><th class="n">🥈</th><th class="n">🥉</th></tr></thead><tbody>${tab.map(t => { const cur = state.players[t.id];
       return `<tr class="${t.id === state.me?.id ? 'me' : ''}"><td><span class="tn">${cur ? avatarOf(cur) : ''}${esc(cur?.name || t.name)}</span></td><td class="n">${t.c[0]}</td><td class="n">${t.c[1]}</td><td class="n">${t.c[2]}</td></tr>`; }).join('')}</tbody></table></div></div>`
     + seasons.map(s => `<h3 class="hf-h">Temporada ${esc(seasonLbl(s))}</h3><div class="hf-grid">${H.filter(h => h.season === s).map(hallCard).join('')}</div>`).join('');
 }
@@ -1358,7 +1359,7 @@ function secPanel() {
       <div class="acts"><button type="button" class="btn" data-pin="rec">${rec ? 'Trocar palavra' : 'Salvar palavra'}</button></div><p id="recerr" class="lerr"></p></details></div>`;
 }
 function forgotPanel() {
-  const msg = encodeURIComponent('Oi! Esqueci meu PIN no PremierLiga. Meu nome lá é: ');
+  const msg = encodeURIComponent('Oi! Esqueci meu PIN no ItaDesLiga. Meu nome lá é: ');
   return `<div class="panel"><h3 style="margin:0 0 4px">Esqueci o PIN</h3>
     <p class="uhint">Se você já cadastrou a <b>palavra de recuperação</b> no seu perfil, crie um PIN novo aqui.</p>
     <label for="fnm" style="margin-top:10px">Seu nome</label><input type="text" id="fnm" maxlength="20" value="${esc(state.forgotName || '')}" autocomplete="off">
