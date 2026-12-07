@@ -9,10 +9,18 @@ const SEASON = '2026';
 const LIGAS = { bl: 'BL1', sa: 'SA' };   // Bundesliga e Serie A
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-async function baixar(url) {
-  const r = await fetch(url, { headers: { 'X-Auth-Token': TOKEN } });
-  if (!r.ok) throw new Error(r.status + ' em ' + url);
-  return r.json();
+async function baixar(url, tentativas = 3) {
+  for (let i = 1; i <= tentativas; i++) {
+    const r = await fetch(url, { headers: { 'X-Auth-Token': TOKEN } });
+    if (r.ok) return r.json();
+    if (r.status === 429 && i < tentativas) {
+      const espera = (Number(r.headers.get('retry-after')) || 60) + 2;
+      console.log(`429 em ${url}, aguardando ${espera}s (tentativa ${i}/${tentativas})`);
+      await sleep(espera * 1000);
+      continue;
+    }
+    throw new Error(r.status + ' em ' + url);
+  }
 }
 
 let falhou = false;
@@ -28,7 +36,10 @@ for (const [sigla, codigo] of Object.entries(LIGAS)) {
       const dados = await baixar(url);
       await writeFile(`${nome}-${sigla}.json`, JSON.stringify(dados));
       console.log('ok', `${nome}-${sigla}.json`);
-    } catch (e) { console.error('erro', nome, sigla, e.message); falhou = true; }
+    } catch (e) {
+      console.error('erro', nome, sigla, e.message);
+      if (nome !== 'artilharia') falhou = true;   // artilharia não derruba o run
+    }
     await sleep(7000);   // plano grátis: 10 pedidos por minuto
   }
 }
