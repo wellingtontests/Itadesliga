@@ -410,15 +410,26 @@ function groupPicks(g, forceOpen) {   // palpites dos outros só aparecem depois
     return `<li><span class="tn">${avatarOf(p)}${esc(p.name)}${p.id === state.me?.id ? ' (você)' : ''}</span><b>${esc(p.picks[g.id][0])} × ${esc(p.picks[g.id][1])}</b>${pt === null ? '<span></span>' : `<span class="pts p${pt}">+${pt * mult(g) + bonus(g, p.picks)}${zebraPts(g, p.picks) ? ' 🦓' : ''}</span>`}${rxRow(g, p)}</li>`; }).join('')}</ul></details>`;
 }
 const verdict = pt => pt === 3 ? '<span class="vd v3">✓ Cravou</span>' : pt === 1 ? '<span class="vd v1">✓ Acertou o vencedor</span>' : pt === 0 ? '<span class="vd v0">✗ Errou</span>' : '<span class="vd vw">⏳ Aguardando</span>';
-function picksPanel(r) {
+function picksPanel(r) {   // palpites de uma pessoa, agrupados por rodada (hambúrguer por rodada; a mais recente abre sozinha)
   const own = r.id === state.me?.id;
   const all = games().filter(g => r.picks[g.id]), hidden = own ? 0 : all.filter(g => !g.done).length;
-  const list = all.filter(g => own || g.done).sort((a, b) => (a.done - b.done) || (a.done ? b.when - a.when : a.when - b.when));
+  const list = all.filter(g => own || g.done);
   const st = stats(r.picks), pts = ptsOf(r);
   const sum = `<div class="psum"><span><b>${pts}</b> pts</span><span><b>${st.ex}</b> cravadas</span><span><b>${st.win}</b> vencedor</span><span><b>${st.miss}</b> erros</span></div>`;
-  return `<div class="panel"><h3 style="margin:0 0 8px" class="tn">${avatarOf(r)}Palpites de ${esc(r.name)}${own ? ' (você)' : ''}</h3>${sum}${list.length ? `<div style="overflow-x:auto"><table><thead><tr><th>Jogo</th><th class="n">Palpite</th><th class="n">Real</th><th>Resultado</th><th class="n">Pts</th></tr></thead><tbody>${list.map(g => {
-    const p = r.picks[g.id], pt = points(p, g);
-    return `<tr><td><span class="tn">${badge(g.hb, 'mini')}${esc(g.home)}</span> × <span class="tn">${esc(g.away)}${badge(g.ab, 'mini')}</span><br><small style="color:var(--mute)">${RN(g.round)}</small></td><td class="n">${p ? esc(p[0]) + ' × ' + esc(p[1]) : '—'}</td><td class="n">${g.done ? g.hs + ' × ' + g.as : '—'}</td><td>${p ? verdict(pt) : '<span class="vd vw">só artilheiro</span>'}</td><td class="n">${!g.done ? '…' : '+' + ((pt || 0) * mult(g) + bonus(g, r.picks))}</td></tr>`; }).join('')}</tbody></table></div>` : `<div class="empty">${hidden ? 'Nenhum jogo dessa pessoa terminou ainda.' : 'Essa pessoa ainda não tem palpites.'}</div>`}${hidden ? `<p class="lock" style="margin:10px 0 0">🔒 ${hidden} ${hidden === 1 ? 'palpite escondido' : 'palpites escondidos'} até o jogo terminar.</p>` : ''}</div>`;
+  const rounds = [...new Set(list.map(g => g.round))].sort((a, b) => b - a);   // rodada mais recente primeiro
+  const key = n => r.id + ':' + n;
+  if (!state.prOpen) state.prOpen = new Set();
+  if (rounds.length && !(state.prSeen ||= new Set()).has(r.id)) { state.prSeen.add(r.id); state.prOpen.add(key(rounds[0])); }   // 1ª vez: só a rodada mais recente aberta
+  const body = rounds.map(n => {
+    const gl = list.filter(g => g.round === n).sort((a, b) => (a.done - b.done) || (a.done ? b.when - a.when : a.when - b.when));
+    const open = state.prOpen.has(key(n));
+    const rows = gl.map(g => {
+      const p = r.picks[g.id], pt = points(p, g);
+      return `<tr><td><span class="tn">${badge(g.hb, 'mini')}${esc(g.home)}</span> × <span class="tn">${esc(g.away)}${badge(g.ab, 'mini')}</span></td><td class="n">${p ? esc(p[0]) + ' × ' + esc(p[1]) : '—'}</td><td class="n">${g.done ? g.hs + ' × ' + g.as : '—'}</td><td>${p ? verdict(pt) : '<span class="vd vw">só artilheiro</span>'}</td><td class="n">${!g.done ? '…' : '+' + ((pt || 0) * mult(g) + bonus(g, r.picks))}</td></tr>`; }).join('');
+    return `<details class="ap" data-pr="${esc(key(n))}" ${open ? 'open' : ''}><summary><b>${esc(RN(n))}</b><span class="ap-c">${gl.length} ${gl.length === 1 ? 'jogo' : 'jogos'}</span><span class="ap-p">${ptsRound(r.picks, n)} pts</span></summary>
+      <div style="overflow-x:auto;padding:0 10px 8px"><table><thead><tr><th>Jogo</th><th class="n">Palpite</th><th class="n">Real</th><th>Resultado</th><th class="n">Pts</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
+  }).join('');
+  return `<div class="panel"><h3 style="margin:0 0 8px" class="tn">${avatarOf(r)}Palpites de ${esc(r.name)}${own ? ' (você)' : ''}</h3>${sum}${rounds.length ? `<div class="ap-wrap" style="margin-top:12px">${body}</div>` : `<div class="empty">${hidden ? 'Nenhum jogo dessa pessoa terminou ainda.' : 'Essa pessoa ainda não tem palpites.'}</div>`}${hidden ? `<p class="lock" style="margin:10px 0 0">🔒 ${hidden} ${hidden === 1 ? 'palpite escondido' : 'palpites escondidos'} até o jogo terminar.</p>` : ''}</div>`;
 }
 
 const left = w => { const m = Math.max(0, Math.round((w - Date.now()) / 6e4)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60);
@@ -1516,6 +1527,7 @@ const icon = () => $('#theme').textContent = document.documentElement.dataset.th
 icon();
 
 document.addEventListener('toggle', e => { const d = e.target; if (d.dataset?.ap) (state.apOpen ||= new Set())[d.open ? 'add' : 'delete'](+d.dataset.ap);
+  if (d.dataset?.pr) state.prOpen ||= new Set(), state.prOpen[d.open ? 'add' : 'delete'](d.dataset.pr);
   if (d.dataset?.g) (state.openG ||= new Set())[d.open ? 'add' : 'delete'](d.dataset.g);
   if (d.dataset?.sec) state.secOpen[d.open ? 'add' : 'delete'](d.dataset.sec);
   if (d.dataset?.i) (state.openI ||= new Set())[d.open ? 'add' : 'delete'](d.dataset.i); }, true);
