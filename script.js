@@ -410,26 +410,31 @@ function groupPicks(g, forceOpen) {   // palpites dos outros só aparecem depois
     return `<li><span class="tn">${avatarOf(p)}${esc(p.name)}${p.id === state.me?.id ? ' (você)' : ''}</span><b>${esc(p.picks[g.id][0])} × ${esc(p.picks[g.id][1])}</b>${pt === null ? '<span></span>' : `<span class="pts p${pt}">+${pt * mult(g) + bonus(g, p.picks)}${zebraPts(g, p.picks) ? ' 🦓' : ''}</span>`}${rxRow(g, p)}</li>`; }).join('')}</ul></details>`;
 }
 const verdict = pt => pt === 3 ? '<span class="vd v3">✓ Cravou</span>' : pt === 1 ? '<span class="vd v1">✓ Acertou o vencedor</span>' : pt === 0 ? '<span class="vd v0">✗ Errou</span>' : '<span class="vd vw">⏳ Aguardando</span>';
-function picksPanel(r) {   // palpites de uma pessoa, agrupados por rodada (hambúrguer por rodada; a mais recente abre sozinha)
+function picksPanel(r, ctx) {   // palpites de uma pessoa: barra com a rodada + ☰ para trocar de rodada (abre na mais recente)
+  ctx = ctx || 'rk';
   const own = r.id === state.me?.id;
   const all = games().filter(g => r.picks[g.id]), hidden = own ? 0 : all.filter(g => !g.done).length;
   const list = all.filter(g => own || g.done);
   const st = stats(r.picks), pts = ptsOf(r);
   const sum = `<div class="psum"><span><b>${pts}</b> pts</span><span><b>${st.ex}</b> cravadas</span><span><b>${st.win}</b> vencedor</span><span><b>${st.miss}</b> erros</span></div>`;
   const rounds = [...new Set(list.map(g => g.round))].sort((a, b) => b - a);   // rodada mais recente primeiro
-  const key = n => r.id + ':' + n;
-  if (!state.prOpen) state.prOpen = new Set();
-  if (rounds.length && !(state.prSeen ||= new Set()).has(r.id)) { state.prSeen.add(r.id); state.prOpen.add(key(rounds[0])); }   // 1ª vez: só a rodada mais recente aberta
-  const body = rounds.map(n => {
-    const gl = list.filter(g => g.round === n).sort((a, b) => (a.done - b.done) || (a.done ? b.when - a.when : a.when - b.when));
-    const open = state.prOpen.has(key(n));
-    const rows = gl.map(g => {
-      const p = r.picks[g.id], pt = points(p, g);
-      return `<tr><td><span class="tn">${badge(g.hb, 'mini')}${esc(g.home)}</span> × <span class="tn">${esc(g.away)}${badge(g.ab, 'mini')}</span></td><td class="n">${p ? esc(p[0]) + ' × ' + esc(p[1]) : '—'}</td><td class="n">${g.done ? g.hs + ' × ' + g.as : '—'}</td><td>${p ? verdict(pt) : '<span class="vd vw">só artilheiro</span>'}</td><td class="n">${!g.done ? '…' : '+' + ((pt || 0) * mult(g) + bonus(g, r.picks))}</td></tr>`; }).join('');
-    return `<details class="ap" data-pr="${esc(key(n))}" ${open ? 'open' : ''}><summary><b>${esc(RN(n))}</b><span class="ap-c">${gl.length} ${gl.length === 1 ? 'jogo' : 'jogos'}</span><span class="ap-p">${ptsRound(r.picks, n)} pts</span></summary>
-      <div style="overflow-x:auto;padding:0 10px 8px"><table><thead><tr><th>Jogo</th><th class="n">Palpite</th><th class="n">Real</th><th>Resultado</th><th class="n">Pts</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
-  }).join('');
-  return `<div class="panel"><h3 style="margin:0 0 8px" class="tn">${avatarOf(r)}Palpites de ${esc(r.name)}${own ? ' (você)' : ''}</h3>${sum}${rounds.length ? `<div class="ap-wrap" style="margin-top:12px">${body}</div>` : `<div class="empty">${hidden ? 'Nenhum jogo dessa pessoa terminou ainda.' : 'Essa pessoa ainda não tem palpites.'}</div>`}${hidden ? `<p class="lock" style="margin:10px 0 0">🔒 ${hidden} ${hidden === 1 ? 'palpite escondido' : 'palpites escondidos'} até o jogo terminar.</p>` : ''}</div>`;
+  const pr = (state.prRound ||= {});
+  if (rounds.length && !rounds.includes(pr[r.id])) pr[r.id] = rounds[0];
+  const cur = pr[r.id], mid = 'prmenu-' + ctx;
+  const gOf = n => list.filter(g => g.round === n).sort((a, b) => (a.done - b.done) || (a.done ? b.when - a.when : a.when - b.when));
+  const bar = rounds.length ? `<div class="rk-filters ap-bar" style="margin-top:12px">
+      <button type="button" class="rk-f on" data-rmenu="${mid}" aria-haspopup="true" aria-expanded="false">${esc(RN(cur))}</button>
+      <button type="button" class="rk-f-more on" data-rmenu="${mid}" aria-haspopup="true" aria-expanded="false" aria-label="Escolher rodada">☰</button>
+    </div>
+    <div id="${mid}" class="hmenu rk-menu ap-menu" role="menu" hidden>
+      ${rounds.map(n => `<button type="button" role="menuitem" data-prround="${n}" data-prwho="${esc(r.id)}" class="${n === cur ? 'on' : ''}">${esc(RN(n))}<small style="opacity:.7;font-weight:500"> — ${gOf(n).length} ${gOf(n).length === 1 ? 'jogo' : 'jogos'} · ${ptsRound(r.picks, n)} pts</small></button>`).join('')}
+    </div>` : '';
+  const rows = rounds.length ? gOf(cur).map(g => {
+    const p = r.picks[g.id], pt = points(p, g);
+    return `<tr><td><span class="tn">${badge(g.hb, 'mini')}${esc(g.home)}</span> × <span class="tn">${esc(g.away)}${badge(g.ab, 'mini')}</span></td><td class="n">${p ? esc(p[0]) + ' × ' + esc(p[1]) : '—'}</td><td class="n">${g.done ? g.hs + ' × ' + g.as : '—'}</td><td>${p ? verdict(pt) : '<span class="vd vw">só artilheiro</span>'}</td><td class="n">${!g.done ? '…' : '+' + ((pt || 0) * mult(g) + bonus(g, r.picks))}</td></tr>`; }).join('') : '';
+  const table = rounds.length ? `<div style="overflow-x:auto;margin-top:6px"><table><thead><tr><th>Jogo</th><th class="n">Palpite</th><th class="n">Real</th><th>Resultado</th><th class="n">Pts</th></tr></thead><tbody>${rows}</tbody></table></div>`
+    : `<div class="empty">${hidden ? 'Nenhum jogo dessa pessoa terminou ainda.' : 'Essa pessoa ainda não tem palpites.'}</div>`;
+  return `<div class="panel"><h3 style="margin:0 0 8px" class="tn">${avatarOf(r)}Palpites de ${esc(r.name)}${own ? ' (você)' : ''}</h3>${sum}${bar}${table}${hidden ? `<p class="lock" style="margin:10px 0 0">🔒 ${hidden} ${hidden === 1 ? 'palpite escondido' : 'palpites escondidos'} até o jogo terminar.</p>` : ''}</div>`;
 }
 
 const left = w => { const m = Math.max(0, Math.round((w - Date.now()) / 6e4)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60);
@@ -775,7 +780,7 @@ function renderGrupos() {
       <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Nome</th><th class="n">Cravadas</th><th class="n">Vencedor</th><th class="n">Erros</th><th class="n">Pts</th></tr></thead><tbody>
       ${sel.rows.map((r, i) => `<tr class="${r.id === me ? 'me' : ''} ${rz(i, sel.rows.length, sel.rows[0]?.pts)}"><td class="rkp">${['🥇', '🥈', '🥉'][i] || i + 1}</td><td><span class="tn">${teamBadge(r)}<span class="rn"><button class="lnk" data-who="${esc(r.id)}" title="Ver palpites">${esc(r.name)}</button>${teamOf(r) ? `<small class="rt">${esc(teamOf(r))}</small>` : ''}</span></span></td><td class="n">${r.ex}</td><td class="n">${r.win}</td><td class="n">${r.miss}</td><td class="n big">${r.pts}</td></tr>`).join('')}
       </tbody></table></div></div>
-      ${rzLegend(sel.rows.length, sel.rows[0]?.pts)}<p style="color:var(--mute);font-size:14px">Toque no nome de alguém para ver os palpites. Os palpites dos outros só aparecem depois que o jogo termina.</p>${who ? picksPanel(who) : ''}`;
+      ${rzLegend(sel.rows.length, sel.rows[0]?.pts)}<p style="color:var(--mute);font-size:14px">Toque no nome de alguém para ver os palpites. Os palpites dos outros só aparecem depois que o jogo termina.</p>${who ? picksPanel(who, 'gr') : ''}`;
   } else {
     body = gs.length ? `<div class="ggrid">${gs.map((g, i) => { const top = g.rows[0], pos = g.rows.findIndex(r => r.id === me) + 1;
       return `<article class="gcard" style="--i:${Math.min(i, 12)};--h:${gHue(g)}"><div class="gc-hd"><span class="gwm" aria-hidden="true">${esc(g.name.charAt(0).toUpperCase())}</span>
@@ -895,7 +900,7 @@ function renderRanking() {
   ${rows.length && rows.length <= 3 ? `<p class="rk-sub" style="margin-top:8px">Toque em alguém do pódio para ver os palpites.</p>` : ''}
   ${rzLegend(rows.length, rows[0]?.pts)}
   <p class="rk-hint">Toque no nome para ver os palpites. Os dos outros só aparecem quando o jogo termina.</p>
-  ${sel ? picksPanel(sel) : ''}`}`;
+  ${sel ? picksPanel(sel, 'rk') : ''}`}`;
 }
 
 /* ---------- aba Regras (menu do Ranking): pontuação e como o bolão funciona ---------- */
@@ -1395,12 +1400,12 @@ async function pinAction(t) {
 }
 
 /* ---------- eventos ---------- */
-function closeRmenus() { ['#rmenu', '#apmenu'].forEach(q => { const m = $(q); if (m) { m.hidden = true; m.classList.remove('closing'); } }); document.querySelectorAll('[data-rmenu]').forEach(b => b.setAttribute('aria-expanded', 'false')); }
-addEventListener('scroll', () => { const m = $('#apmenu'); if (m && !m.hidden) closeRmenus(); }, { passive: true });
+function closeRmenus() { document.querySelectorAll('.hmenu.rk-menu').forEach(m => { m.hidden = true; m.classList.remove('closing'); }); document.querySelectorAll('[data-rmenu]').forEach(b => b.setAttribute('aria-expanded', 'false')); }
+addEventListener('scroll', () => { if (document.querySelector('.ap-menu:not([hidden])')) closeRmenus(); }, { passive: true });
 document.addEventListener('click', async e => {
   if (!e.target.closest('#tpick')) $('#tpick')?.classList.remove('open');
   if (!e.target.closest('#hmenu,#rkmenu,[data-hm]')) closeHm();
-  if (!e.target.closest('#rmenu,#apmenu,[data-rmenu]')) closeRmenus();
+  if (!e.target.closest('.rk-menu,[data-rmenu]')) closeRmenus();
   const gdEl = e.target.closest('[data-gd]'); if (gdEl && !e.target.closest('input,select')) return openGd(gdEl.dataset.gd);
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.lg) return setLeague(t.dataset.lg);
@@ -1433,10 +1438,11 @@ document.addEventListener('click', async e => {
     document.querySelectorAll('[data-rmenu]').forEach(b => b.setAttribute('aria-expanded', 'false'));
     return render();
   }
+  if (t.dataset.prround) { (state.prRound ||= {})[t.dataset.prwho] = +t.dataset.prround; closeRmenus(); return render(); }
   if (t.dataset.apround) { state.apRound = +t.dataset.apround; closeRmenus(); return render(); }
   if (t.dataset.rmenu !== undefined) {
     const m = $(t.dataset.rmenu ? '#' + t.dataset.rmenu : '#rmenu'); if (!m) return;
-    ['#rmenu', '#apmenu'].forEach(q => { const o = $(q); if (o && o !== m) o.hidden = true; });
+    document.querySelectorAll('.hmenu.rk-menu').forEach(o => { if (o !== m) o.hidden = true; });
     const open = m.hidden;
     if (open) {
       m.hidden = false; m.classList.remove('closing');
@@ -1444,7 +1450,7 @@ document.addEventListener('click', async e => {
       m.style.top = Math.round(r.bottom + 8) + 'px';
       m.style.left = Math.max(8, Math.min(r.left, innerWidth - (m.offsetWidth || 210) - 8)) + 'px';
       t.setAttribute('aria-expanded', 'true');
-      const on = m.querySelector('button.on'); if (on && m.id === 'apmenu') m.scrollTop = Math.max(0, on.offsetTop - m.clientHeight / 2 + on.offsetHeight / 2);
+      const on = m.querySelector('button.on'); if (on && m.classList.contains('ap-menu')) m.scrollTop = Math.max(0, on.offsetTop - m.clientHeight / 2 + on.offsetHeight / 2);
     } else {
       t.setAttribute('aria-expanded', 'false');
       m.classList.add('closing');
@@ -1527,7 +1533,6 @@ const icon = () => $('#theme').textContent = document.documentElement.dataset.th
 icon();
 
 document.addEventListener('toggle', e => { const d = e.target; if (d.dataset?.ap) (state.apOpen ||= new Set())[d.open ? 'add' : 'delete'](+d.dataset.ap);
-  if (d.dataset?.pr) state.prOpen ||= new Set(), state.prOpen[d.open ? 'add' : 'delete'](d.dataset.pr);
   if (d.dataset?.g) (state.openG ||= new Set())[d.open ? 'add' : 'delete'](d.dataset.g);
   if (d.dataset?.sec) state.secOpen[d.open ? 'add' : 'delete'](d.dataset.sec);
   if (d.dataset?.i) (state.openI ||= new Set())[d.open ? 'add' : 'delete'](d.dataset.i); }, true);
